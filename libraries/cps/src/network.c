@@ -288,7 +288,6 @@ static int WIN_CPS_SocThreadFunc(void * arg){
     SDL_LockMutex(s_SocketSharedMutex);
     for(int i=0; i < MAX_NUM_OPEN_SOCKETS; i++) {
       if(WIN_SocketArray[i] != NULL && FD_ISSET(WIN_SocketArray[i]->WIN_socket, &sockset)) {
-        printf("received event on socket %d\n", WIN_SocketArray[i]->WIN_socket);
         struct sockaddr_in server;
         server.sin_family = AF_INET;
         server.sin_port = htons(WIN_SocketArray[i]->remote_port);

@@ -26,7 +26,7 @@ SOCLSocket * WIN_SOCLi_GetSocketFromList(int s)
             break;
         }
 
-        if ((int)t == s)
+        if ((int)((u64)t & 0x7fffffff) == s)
         {
             WIN_SOCLi_UnlockSocketList();
             return t;
@@ -115,7 +115,7 @@ static SOCLSocket ** SOCLi_SocketGetNextPtr (SOCLSocket ** next, SOCLSocket * so
 
     for (t = *next; t; t = t->next) {
         #ifdef SDK_PORT
-        if ((int)t == (int)socket)
+        if ((int)((u64)t & 0x7fffffff) == (int)((u64)socket & 0x7fffffff))
         #else
         if (t == socket)
         #endif

@@ -22,6 +22,11 @@
 #include <SDL2/SDL_thread.h>
 #endif
 
+#ifdef SDK_PORT
+#include <stdio.h>
+#include <simulator/sim.h>
+#endif
+
 #include "nitroWiFi/cps.h"
 
 #ifndef SDK_BUILD_ARM
@@ -251,6 +256,23 @@ static int WIN_CPS_SocThreadFunc(void * arg){
                 WIN_SocEventArray[socNum]->udpread_callback(WIN_SocEventArray[socNum]->rcvbuf.data + WIN_SocEventArray[socNum]->rcvbufp, numBytes, WIN_SocEventArray[socNum]);
               }
               WIN_SocEventArray[socNum]->rcvbufp += numBytes;
+            }
+            SDL_UnlockMutex(s_SocketSharedMutex);
+          }
+
+          if(NetworkEvents.lNetworkEvents & FD_CLOSE)
+          {
+            SDL_LockMutex(s_SocketSharedMutex);
+            CPSSoc * closeSoc = WIN_SocEventArray[socNum];
+            if(closeSoc != NULL) {
+              while(closeSoc->rcvbuf.size - closeSoc->rcvbufp > 0) {
+                int n = recv(closeSoc->WIN_socket, (char *)(closeSoc->rcvbuf.data + closeSoc->rcvbufp), closeSoc->rcvbuf.size - closeSoc->rcvbufp, 0);
+                if(n <= 0) {
+                  break;
+                }
+                closeSoc->rcvbufp += n;
+              }
+              closeSoc->state = CPS_STT_CLOSE_WAIT;
             }
             SDL_UnlockMutex(s_SocketSharedMutex);
           }
@@ -3183,12 +3205,33 @@ CPSInAddr CPS_Resolve(const char * aName)
   randomNums[1] = MATH_Rand32(&CPSiRand32ctx,0x10000);
   iVar1 = rawip(aName,&local_18);
   if (iVar1 == 0) {
+    #ifdef SDK_PORT
+    CPSInAddr dnsIp[2];
+    dnsIp[0] = CPSDnsIp[0];
+    dnsIp[1] = CPSDnsIp[1];
+    SIM_config_type * simConfig = SIM_GetConfigPtr();
+    if (simConfig != NULL) {
+      unsigned int a, b, c, d;
+      if (sscanf(simConfig->netSettings.primaryDns, "%u.%u.%u.%u", &a, &b, &c, &d) == 4
+          && a <= 255 && b <= 255 && c <= 255 && d <= 255) {
+        dnsIp[0] = (d << 24) | (c << 16) | (b << 8) | a;
+      }
+      if (sscanf(simConfig->netSettings.secondaryDns, "%u.%u.%u.%u", &a, &b, &c, &d) == 4
+          && a <= 255 && b <= 255 && c <= 255 && d <= 255) {
+        dnsIp[1] = (d << 24) | (c << 16) | (b << 8) | a;
+      }
+    }
+    #endif
     local_20[0] = '\x01';
     local_20[1] = 1;
     for (iVar1 = 0; iVar1 < 3; iVar1 = iVar1 + 1) {
       for (iVar2 = 0; iVar2 < 2; iVar2 = iVar2 + 1) {
         if (local_20[iVar2] != '\0') {
+          #ifdef SDK_PORT
+          local_18 = resolve_sub(aName,dnsIp[iVar2],randomNums[iVar2]);
+          #else
           local_18 = resolve_sub(aName,CPSDnsIp[iVar2],randomNums[iVar2]);
+          #endif
           if ((local_18 != 0) && (local_18 != -1)) goto LAB_00017a40;
           if (local_18 == -1) {
             local_20[iVar2] = '\0';
@@ -3901,11 +3944,16 @@ void CPS_SocRelease(void)
 
 void CPS_SocUnRegister(void)
 {
+#ifdef SDK_PORT
+  OSThread * thread = OS_GetCurrentThread();
+  OSi_SetSpecificData(thread, 0, NULL);
+#else
   undefined4 uVar1;
   
   //uVar1 = OS_GetCurrentThread();
   //OSi_SetSpecificData(uVar1,0,0);
   return;
+#endif
 }
 
 void CPS_SocUse(void)

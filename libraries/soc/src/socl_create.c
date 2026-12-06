@@ -31,7 +31,11 @@ int SOCL_CreateSocket (const SOCLSocketParam * param)
 
     SDK_ASSERT(result >= 0);
 
+#ifdef SDK_PORT
+    return (int)((u64)socket & 0x7fffffff);
+#else
     return (int)socket;
+#endif
 }
 
 static int SOCLi_CreateSocketCallBack (void * arg)

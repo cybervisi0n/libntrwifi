@@ -49,7 +49,11 @@ int SOCL_CloseAll (void)
     for (;;) {
         enable = OS_DisableInterrupts();
         for (socket = SOCLiSocketList; socket; socket = socket->next) {
+#ifdef SDK_PORT
+            if ((int)((u64)socket & 0x7fffffff) != SOCLiUDPSendSocket && !SOCL_SocketIsWaitingClose(socket)) {
+#else
             if ((int)socket != SOCLiUDPSendSocket && !SOCL_SocketIsWaitingClose(socket)) {
+#endif
                 break;
             }
         }
@@ -60,10 +64,18 @@ int SOCL_CloseAll (void)
             break;
         }
 
+#ifdef SDK_PORT
+        (void)SOCL_Close((int)((u64)socket & 0x7fffffff));
+#else
         (void)SOCL_Close((int)socket);
+#endif
     }
 
+#ifdef SDK_PORT
+    if (SOCLiSocketList == NULL || ((int)((u64)SOCLiSocketList & 0x7fffffff) == SOCLiUDPSendSocket && SOCLiSocketList->next == NULL)) {
+#else
     if (SOCLiSocketList == NULL || ((int)SOCLiSocketList == SOCLiUDPSendSocket && SOCLiSocketList->next == NULL)) {
+#endif
         #ifdef SDK_PORT
         SOCLi_TrashSocket();
         #endif

@@ -28,7 +28,7 @@ SOCLInAddr SOCL_Resolve (const char * hostname)
     MI_CpuClear8(&soc, sizeof(CPSSoc));
 
 #ifdef SDK_PORT
-    CPSSoc * socPtr = malloc(sizeof(CPSSoc));
+    CPSSoc * socPtr = calloc(1, sizeof(CPSSoc));
     socPtr->rcvbuf.data = buffers;
     socPtr->rcvbuf.size = CPS_RCVBUF;
     socPtr->sndbuf.data = buffers + CPS_RCVBUF_ALIGNED;

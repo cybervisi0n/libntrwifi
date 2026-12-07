@@ -20,12 +20,18 @@ int SOCL_Close (int s)
     SOCLiCommandPacket * command;
 
     #ifdef SDK_PORT
-    socket =  WIN_SOCLi_GetSocketFromList(s);
-    #endif
-
+    if (s <= 0) {
+        return SOCL_EINVAL;
+    }
+    socket = WIN_SOCLi_GetSocketFromList(s);
+    if (socket == NULL) {
+        return SOCL_EINVAL;
+    }
+    #else
     if ((int)socket <= 0) {
         return SOCL_EINVAL;
     }
+    #endif
 
     if (SOCL_SocketIsInTrash(socket)) {
         return SOCL_EINPROGRESS;

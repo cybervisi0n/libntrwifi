@@ -3212,11 +3212,11 @@ CPSInAddr CPS_Resolve(const char * aName)
     SIM_config_type * simConfig = SIM_GetConfigPtr();
     if (simConfig != NULL) {
       unsigned int a, b, c, d;
-      if (sscanf(simConfig->netSettings.primaryDns, "%u.%u.%u.%u", &a, &b, &c, &d) == 4
+      if (sscanf(simConfig->primaryDns, "%u.%u.%u.%u", &a, &b, &c, &d) == 4
           && a <= 255 && b <= 255 && c <= 255 && d <= 255) {
         dnsIp[0] = (d << 24) | (c << 16) | (b << 8) | a;
       }
-      if (sscanf(simConfig->netSettings.secondaryDns, "%u.%u.%u.%u", &a, &b, &c, &d) == 4
+      if (sscanf(simConfig->secondaryDns, "%u.%u.%u.%u", &a, &b, &c, &d) == 4
           && a <= 255 && b <= 255 && c <= 255 && d <= 255) {
         dnsIp[1] = (d << 24) | (c << 16) | (b << 8) | a;
       }

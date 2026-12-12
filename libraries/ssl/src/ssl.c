@@ -160,15 +160,14 @@ void CPSi_SslCleanup()
 
 void CPSi_SslClose(CPSSoc * aSoc)
 {
-  int iVar1;
+  CPSSslConnection *pvVar1;
   
-  iVar1 = *(int *)(aSoc + 0xc);
-  *(undefined *)(iVar1 + 0x455) = 0;
-  if (*(int *)(iVar1 + 0x824) != 0) {
-    //(*CPSiFree)(*(undefined4 *)(iVar1 + 0x824));
+  pvVar1 = aSoc->con;
+  pvVar1->state = '\0';
+  if (pvVar1->inbuf != (uchar *)0x0) {
+    (*CPSiFree)(pvVar1->inbuf);
   }
-  *(undefined4 *)(iVar1 + 0x824) = 0;
-  return;
+  pvVar1->inbuf = (uchar *)0x0;
 }
 
 

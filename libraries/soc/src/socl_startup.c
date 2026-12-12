@@ -2,14 +2,6 @@
 
 #include "../wcm/include/wcm_cpsif.h"
 
-#ifdef SDK_PORT
-CPSInAddr CPSMyIp;
-CPSInAddr CPSNetMask;
-CPSInAddr CPSGatewayIp;
-CPSInAddr CPSDnsIp[2];
-CPSMacAddress CPSMyMac;
-CPSInAddr CPSDhcpServerIp;
-#endif
 
 CPSConfig SOCLiCPSConfig;
 const SOCLConfig * SOCLiConfigPtr = NULL;

@@ -2667,7 +2667,7 @@ u32 CPSi_TcpWrite2Raw(u8 *buf, u32 len, u8 *buf2, u32 len2, CPSSoc *soc)
 
     soc->ackrcvd = 0;
     u32 start_time = CPSi_GetTick();
-#ifdef SDK_PORT
+#if (defined(SDK_BUILD_WIN64) || defined(SDK_BUILD_LINUX))
 //TODO: Use more of the actual logic. For now on simulator platforms we just wrap OS sockets
   //PCPORT_TODO: Send the data
 
@@ -3752,7 +3752,7 @@ CPSInAddr CPS_NbResolve(const char *name)
     return ip;
 }
 
-#ifndef SDK_BUILD_WIN64
+#if defined(SDK_BUILD_ARM) || defined(SDK_BUILD_LINUX)
 static void strlwr(u8 *s)
 {
     u8 c;

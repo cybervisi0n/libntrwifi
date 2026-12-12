@@ -2492,7 +2492,7 @@ void CPS_TcpClose(void)
 
     // NOTE: does this also need to happen on linux?
     #ifdef SDK_BUILD_WIN64
-    if(closesocket(mySoc->WIN_socket) == SOCKET_ERROR) {
+    if(closesocket(soc->WIN_socket) == SOCKET_ERROR) {
       printf("CPS_TcpClose WinError: %d\n", WSAGetLastError());
     }
     #endif
@@ -3752,6 +3752,7 @@ CPSInAddr CPS_NbResolve(const char *name)
     return ip;
 }
 
+#ifndef SDK_BUILD_WIN64
 static void strlwr(u8 *s)
 {
     u8 c;
@@ -3762,6 +3763,7 @@ static void strlwr(u8 *s)
         s++;
     }
 }
+#endif
 
 static void tostring(u8 *d, u32 v, u32 radix)
 {

@@ -3867,7 +3867,9 @@ static void handle_arg(u8 *buf, FORMAT *f, va_list *argpp)
         return;
     case 'x':
         return_integer(buf, f, argpp, FALSE, 16);
+        #if !defined(SDK_BUILD_PROSPERO) && !defined(SDK_BUILD_ORBIS)
         strlwr(buf);
+        #endif
         return;
     case 'X':
         return_integer(buf, f, argpp, FALSE, 16);
